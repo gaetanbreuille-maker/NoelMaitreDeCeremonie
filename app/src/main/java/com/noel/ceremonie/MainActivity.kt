@@ -556,11 +556,13 @@ class MainActivity : Activity() {
         add(col, c, 0, 10)
 
         if (b.audio.isNotEmpty()) {
-            add(col, action(
+            var playButton: Button? = null
+            playButton = action(
                 this,
                 if (playingFile == b.audio) "⏹ Arrêter l'extrait" else "▶ Écouter l'extrait (30 s)",
                 GOLD, NIGHT, 0, 17f
-            ) { v -> playSample(b.audio, v as Button) }, 4, 0)
+            ) { playButton?.let { playSample(b.audio, it) } }
+            add(col, playButton, 4, 0)
         }
 
         for (i in 1..3) {
