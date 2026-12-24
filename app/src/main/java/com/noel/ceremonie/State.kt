@@ -25,16 +25,24 @@ object State {
         MOTS to "🚫 Mots interdits"
     )
 
-    fun deckSize(key: String): Int = when (key) {
-        QUESTIONS -> Content.questions.size
-        MIMES -> Content.mimes.size
-        DEVINETTES -> Content.devinettes.size
-        BLINDS -> Content.blinds.size
-        ANIMATIONS -> Content.animations.size
-        VOTES -> Content.votes.size
-        MOTS -> Content.motsInterdits.size
-        else -> 0
+    /** Thème sélectionné pour les questions (null = tous les thèmes). */
+    var themeFilter: String? = null
+
+    /** Indices du deck, éventuellement filtrés par thème pour les questions. */
+    fun universe(key: String): List<Int> = when (key) {
+        QUESTIONS -> Content.questions.indices.filter {
+            themeFilter == null || Content.questions[it].theme == themeFilter
+        }.toList()
+        MIMES -> Content.mimes.indices.toList()
+        DEVINETTES -> Content.devinettes.indices.toList()
+        BLINDS -> Content.blinds.indices.toList()
+        ANIMATIONS -> Content.animations.indices.toList()
+        VOTES -> Content.votes.indices.toList()
+        MOTS -> Content.motsInterdits.indices.toList()
+        else -> emptyList()
     }
+
+    fun deckSize(key: String): Int = universe(key).size
 
     var bigFont = false
     var autoPilot = false
@@ -61,12 +69,16 @@ object State {
 
     val scale: Float get() = if (bigFont) 1.26f else 1.0f
 
+    private fun cacheKey(key: String): String =
+        if (key == QUESTIONS && themeFilter != null) "$key:$themeFilter" else key
+
     fun order(key: String): List<Int> {
-        val o = orders[key]
+        val ck = cacheKey(key)
+        val o = orders[ck]
         if (o == null || o.isEmpty()) {
-            val fresh = (0 until deckSize(key)).shuffled()
-            orders[key] = fresh
-            positions[key] = 0
+            val fresh = universe(key).shuffled()
+            orders[ck] = fresh
+            positions[ck] = 0
             return fresh
         }
         return o
@@ -74,52 +86,56 @@ object State {
 
     fun currentIndex(key: String): Int {
         val o = order(key)
-        return o[positions[key] ?: 0]
+        return o[positions[cacheKey(key)] ?: 0]
     }
 
     fun positionText(key: String): String {
         val o = order(key)
-        val p = (positions[key] ?: 0) + 1
+        val p = (positions[cacheKey(key)] ?: 0) + 1
         return "$p / ${o.size}"
     }
 
     fun next(key: String): Int {
+        val ck = cacheKey(key)
         val o = order(key)
-        val p = (positions[key] ?: 0) + 1
+        val p = (positions[ck] ?: 0) + 1
         if (p >= o.size) {
-            val fresh = (0 until deckSize(key)).shuffled()
-            orders[key] = fresh
-            positions[key] = 1
+            val fresh = universe(key).shuffled()
+            orders[ck] = fresh
+            positions[ck] = 1
             revealed = false
             clueLevel = 1
             return fresh[0]
         }
-        positions[key] = p
+        positions[ck] = p
         revealed = false
         clueLevel = 1
         return o[p]
     }
 
     fun prev(key: String): Int {
+        val ck = cacheKey(key)
         val o = order(key)
-        var p = (positions[key] ?: 0) - 1
+        var p = (positions[ck] ?: 0) - 1
         if (p < 0) p = o.size - 1
-        positions[key] = p
+        positions[ck] = p
         revealed = false
         clueLevel = 1
         return o[p]
     }
 
     fun reshuffle(key: String): Int {
-        val fresh = (0 until deckSize(key)).shuffled()
-        orders[key] = fresh
-        positions[key] = 0
+        val ck = cacheKey(key)
+        val fresh = universe(key).shuffled()
+        orders[ck] = fresh
+        positions[ck] = 0
         revealed = false
         clueLevel = 1
         return fresh[0]
     }
 
-    fun randomDeck(): String = decks[Random.nextInt(decks.size)]
+    fun randomDeck(): String =
+        if (themeFilter != null) QUESTIONS else decks[Random.nextInt(decks.size)]
 
     fun addScore(team: String, pts: Int): Int {
         val v = (scores[team] ?: 0) + pts

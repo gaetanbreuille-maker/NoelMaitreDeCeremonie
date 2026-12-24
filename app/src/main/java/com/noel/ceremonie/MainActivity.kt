@@ -2,6 +2,8 @@ package com.noel.ceremonie
 
 import android.app.Activity
 import android.graphics.Typeface
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -19,13 +21,18 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import java.io.File
+import java.io.FileOutputStream
 import kotlin.math.max
-import kotlin.random.Random
 
 class MainActivity : Activity() {
 
     private lateinit var root: FrameLayout
     private val handler = Handler(Looper.getMainLooper())
+
+    private var player: MediaPlayer? = null
+    private var playingFile = ""
+    private var skipStopAudio = false
 
     // Minuteur libre (écran Chrono)
     private var chronoTotal = 60
@@ -53,6 +60,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         stopChronoTicks()
         stopLocalTimer()
+        stopAudio()
         super.onDestroy()
     }
 
@@ -65,7 +73,52 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ RENDU
 
+    private fun stopAudio() {
+        try { player?.stop() } catch (_: Exception) {}
+        try { player?.release() } catch (_: Exception) {}
+        player = null
+        playingFile = ""
+    }
+
+    private fun playSample(file: String, btn: Button) {
+        if (playingFile == file && player?.isPlaying == true) {
+            stopAudio()
+            btn.text = "▶ Écouter l'extrait (30 s)"
+            return
+        }
+        stopAudio()
+        try {
+            val out = File(cacheDir, file)
+            if (!out.exists() || out.length() < 10_000) {
+                assets.open("audio/$file").use { inp ->
+                    FileOutputStream(out).use { f -> inp.copyTo(f) }
+                }
+            }
+            val mp = MediaPlayer()
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
+            mp.setDataSource(out.path)
+            mp.prepare()
+            mp.start()
+            player = mp
+            playingFile = file
+            btn.text = "⏹ Arrêter l'extrait"
+            mp.setOnCompletionListener {
+                stopAudio()
+                btn.text = "↻ Réécouter l'extrait"
+            }
+        } catch (e: Exception) {
+            toast(this, "Lecture impossible : ${e.message}")
+        }
+    }
+
     private fun render() {
+        if (!skipStopAudio) stopAudio()
+        skipStopAudio = false
         val sv = ScrollView(this).apply {
             setBackgroundColor(NIGHT)
             isFillViewport = true
@@ -110,11 +163,7 @@ class MainActivity : Activity() {
     private fun header(col: LinearLayout, title: String, sub: String = "", showHome: Boolean = true) {
         val bar = row(this, gravity = Gravity.CENTER_VERTICAL)
         if (showHome) {
-            bar.addView(action(this, "🏠 Menu", PANEL, GOLD, LINE, 14f) {
-                stopLocalTimer()
-                State.screen = "home"
-                render()
-            })
+            bar.addView(action(this, "🏠 Menu", PANEL, GOLD, LINE, 14f) { goHome() })
         }
         bar.addView(txt(this, title, 20f, CREAM, true, Gravity.CENTER).also {
             it.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -130,7 +179,7 @@ class MainActivity : Activity() {
     private fun footer(col: LinearLayout) {
         add(col, txt(this, "🎄 Réveillon · Maître de cérémonie · 100 % hors ligne", 11f, MUTED, false, Gravity.CENTER), 18, 0)
         val l = spread(
-            action(this, "🏠 Accueil", PANEL, CREAM, 13f) { State.screen = "home"; render() },
+            action(this, "🏠 Accueil", PANEL, CREAM, 13f) { goHome() },
             action(this, "🎲 Au hasard", PANEL, GOLD, 13f) { randomCard() },
             action(this, "🏆 Scores", PANEL, CREAM, 13f) { State.screen = "scores"; render() }
         )
@@ -141,6 +190,22 @@ class MainActivity : Activity() {
         stopLocalTimer()
         State.currentDeck = State.randomDeck()
         State.screen = if (State.currentDeck == State.BLINDS) "blind" else "deck"
+        render()
+    }
+
+    private fun openTheme(theme: String?) {
+        stopLocalTimer()
+        State.themeFilter = theme
+        State.currentDeck = State.QUESTIONS
+        State.reshuffle(State.QUESTIONS)
+        State.screen = "deck"
+        render()
+    }
+
+    private fun goHome() {
+        stopLocalTimer()
+        State.themeFilter = null
+        State.screen = "home"
         render()
     }
 
@@ -196,6 +261,29 @@ class MainActivity : Activity() {
             State.screen = "tirage"; render()
         }), 8, 0)
 
+        add(col, txt(this, "PAR THÈME (QUESTIONS)", 15f, GOLD, true), 16, 0)
+        val icons = mapOf(
+            "Foot" to "⚽", "Cinéma" to "🎬", "Musique" to "🎵", "Culture générale" to "🌍",
+            "Noël" to "🎄", "Enfants" to "🧸", "Malins" to "🧠"
+        )
+        val themePairs = listOf(
+            listOf("Foot", "Cinéma"),
+            listOf("Musique", "Culture générale"),
+            listOf("Noël", "Enfants"),
+            listOf("Malins", "Tous les thèmes")
+        )
+        for (pair in themePairs) {
+            val bs = pair.map { th ->
+                val n = Content.questions.count { it.theme == th }
+                val label = if (th == "Tous les thèmes") "🌐 Tous les thèmes\n(${Content.questions.size} questions)"
+                else "${icons[th] ?: "❓"} $th\n$n questions"
+                action(this, label, CARD, if (th == "Tous les thèmes") GOLD else CREAM, 14f) {
+                    openTheme(if (th == "Tous les thèmes") null else th)
+                }
+            }
+            add(col, spread(bs[0], bs[1]), 8, 0)
+        }
+
         add(col, txt(this, "OUTILS DU MAÎTRE DE CÉRÉMONIE", 15f, GOLD, true), 16, 0)
         val tools = listOf(
             "🎱 Bingo de Noël" to "bingo",
@@ -214,7 +302,7 @@ class MainActivity : Activity() {
             add(col, r, 8, 0)
         }
 
-        add(col, txt(this, "📦 ${Content.totalCards} cartes + 30 cases de bingo · tout fonctionne sans Internet", 12f, MUTED, false, Gravity.CENTER), 14, 0)
+        add(col, txt(this, "📦 ${Content.totalCards} cartes · ${Content.blinds.size} extraits audio · 30 cases de bingo · tout est hors ligne", 12f, MUTED, false, Gravity.CENTER), 14, 0)
         footer(col)
     }
 
@@ -222,6 +310,7 @@ class MainActivity : Activity() {
         val n = State.deckSize(key)
         return action(this, "${State.deckNames[key]}\n$n cartes", CARD, CREAM, 15f) {
             stopLocalTimer()
+            State.themeFilter = null
             State.currentDeck = key
             State.screen = if (key == State.BLINDS) "blind" else "deck"
             render()
@@ -244,8 +333,15 @@ class MainActivity : Activity() {
     private fun deckScreen(col: LinearLayout) {
         val key = State.currentDeck
         val idx = State.currentIndex(key)
-        header(col, State.deckNames[key] ?: "Carte", "Carte ${State.positionText(key)}${if (State.bigFont) " · Gros caractères" else ""}")
+        val filtered = key == State.QUESTIONS && State.themeFilter != null
+        header(col, "${State.deckNames[key]}${if (filtered) " · ${State.themeFilter}" else ""}",
+            "Carte ${State.positionText(key)}${if (State.bigFont) " · Gros caractères" else ""}")
         stopLocalTimer()
+        if (filtered) {
+            add(col, action(this, "🌐 Revenir à tous les thèmes", PANEL, GOLD, 13f) {
+                openTheme(null)
+            }, 0, 0)
+        }
 
         when (key) {
             State.QUESTIONS -> questionCard(col, Content.questions[idx])
@@ -456,8 +552,16 @@ class MainActivity : Activity() {
 
         val c = card(this, CARD, LINE, 24)
         add(c, tagRow("Catégorie : ${b.cat}", "🎧 ${b.annee}"), 0, 10)
-        add(c, txt(this, "Le maître de cérémonie lance l'extrait sur son téléphone ou son enceinte, puis révèle les indices un par un.", 13f, MUTED, false, Gravity.CENTER), 0, 0)
+        add(c, txt(this, "Appuyez sur lecture pour faire écouter l'extrait (30 s) à la tablée, puis révélez les indices un par un.", 13f, MUTED, false, Gravity.CENTER), 0, 0)
         add(col, c, 0, 10)
+
+        if (b.audio.isNotEmpty()) {
+            add(col, action(
+                this,
+                if (playingFile == b.audio) "⏹ Arrêter l'extrait" else "▶ Écouter l'extrait (30 s)",
+                GOLD, NIGHT, 0, 17f
+            ) { v -> playSample(b.audio, v as Button) }, 4, 0)
+        }
 
         for (i in 1..3) {
             if (State.clueLevel >= i) {
@@ -806,9 +910,10 @@ class MainActivity : Activity() {
             "• Le bouton « A+ » en haut agrandit les caractères pour que tout le monde lise de loin.\n" +
             "• Le bouton « 🎲 Au hasard » ou le « Pilote automatique » évite de choisir : l'application gère l'ambiance.\n" +
             "• Utilisez le minuteur pour cadencer les mimes, les mots interdits et les tours de parole.",
-            "🔊 Blind test : le son",
-            "• L'application donne les titres, artistes, années et indices, mais ne contient pas de fichiers audio (pour rester 100 % hors ligne et léger).\n" +
-            "• Lancez l'extrait depuis votre téléphone, une enceinte Bluetooth ou une playlist de Noël, puis appuyez sur « Indice suivant ».",
+            "🔊 Blind test : les extraits audio",
+            "• Les 53 extraits (30 secondes chacun) sont intégrés dans l'application : appuyez sur « ▶ Écouter l'extrait » et posez le téléphone au centre de la table, ou connectez une enceinte Bluetooth.\n" +
+            "• Donnez les indices un par un avec « 💡 Indice suivant », puis révélez le titre, l'artiste et l'année.\n" +
+            "• Tout fonctionne hors ligne : aucun streaming, aucune connexion requise.",
             "🏆 Points & programme",
             "• Les points s'ajoutent en un tap directement sous chaque carte (+1 / +2), et le « Tableau d'honneur » permet d'ajouter d'autres joueurs.\n" +
             "• le « Programme » coche chaque étape au fil de la soirée et lance la catégorie associée en un appui.\n" +

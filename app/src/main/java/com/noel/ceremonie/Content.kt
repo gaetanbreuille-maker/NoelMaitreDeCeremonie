@@ -5,14 +5,14 @@ package com.noel.ceremonie
 data class Question(val theme: String, val q: String, val r: String, val indice: String = "", val pts: Int = 1)
 data class Mime(val texte: String, val niveau: String = "Tout public", val duree: Int = 60)
 data class Devinette(val q: String, val r: String, val indice: String = "", val niveau: String = "Tout public")
-data class Blind(val titre: String, val artiste: String, val annee: String, val cat: String, val i1: String, val i2: String, val i3: String)
+data class Blind(val titre: String, val artiste: String, val annee: String, val cat: String, val i1: String, val i2: String, val i3: String, val audio: String = "")
 data class Animation(val texte: String, val duree: Int = 60, val niveau: String = "Tout public", val assis: Boolean = true)
 data class MotInterdit(val mot: String, val theme: String, val niveau: String = "Tout public")
 
 object Content {
 
     // ------------------------------------------------------------------ QUESTIONS
-    val questions = listOf(
+    val baseQuestions = listOf(
         // Noël
         Question("Noël", "Combien de dimanches compte traditionnellement l'Avent ?", "4 dimanches", "On allume une bougie par dimanche sur la couronne.", 1),
         Question("Noël", "De quel saint le Père Noël tire-t-il son nom ?", "Saint Nicolas", "On le fête le 6 décembre dans plusieurs pays.", 1),
@@ -98,7 +98,7 @@ object Content {
     )
 
     // ------------------------------------------------------------------ MIMES
-    val mimes = listOf(
+    val baseMimes = listOf(
         Mime("Le Père Noël descend par la cheminée", "Tout public", 60),
         Mime("Décorer le sapin (et se piquer les doigts)", "Enfants", 60),
         Mime("Ouvrir un cadeau emballé trop solidement", "Tout public", 60),
@@ -149,7 +149,7 @@ object Content {
     )
 
     // ------------------------------------------------------------------ DEVINETTES
-    val devinettes = listOf(
+    val baseDevinettes = listOf(
         Devinette("Je suis grand quand je suis neuf et petit quand j'ai beaucoup servi. Qui suis-je ?", "Une bougie", "On me souffle dessus le soir du réveillon.", "Tout public"),
         Devinette("Plus on me lave, plus je deviens sale. Qui suis-je ?", "L'eau (de lavage)", "Elle emporte la saleté des assiettes.", "Tout public"),
         Devinette("J'ai des dents mais je ne mords jamais. Qui suis-je ?", "Un peigne", "On me passe dans les cheveux.", "Enfants"),
@@ -192,61 +192,61 @@ object Content {
     // ------------------------------------------------------------------ BLIND TEST (indices progressifs)
     val blinds = listOf(
         // Chants de Noël
-        Blind("Petit Papa Noël", "Tino Rossi", "1946", "Noël", "Une chanson qu'on chante aux enfants avant d'aller au lit le 24.", "Un chanteur corse à la voix très douce.", "Enregistrée en 1946, plus d'un million de disques vendus."),
-        Blind("Vive le vent", "Dalida", "1981", "Noël", "C'est l'adaptation française d'une chanson américaine de Noël.", "Interprétée par une chanteuse franco-italienne au grand succès international.", "Sortie en 1981 ; le refrain parle du vent qui souffle."),
-        Blind("Jingle Bells", "James Lord Pierpont", "1857", "Noël", "On l'entend dans les magasins dès le mois de décembre.", "Le titre évoque des grelots attachés au traîneau.", "Composée en 1857 aux États-Unis."),
-        Blind("Last Christmas", "Wham !", "1984", "Noël", "Un duo anglais très populaire dans les années 1980.", "Le premier vers dit : « Last Christmas, I gave you my heart ».", "Le chanteur du groupe s'appelait George Michael."),
-        Blind("All I Want for Christmas Is You", "Mariah Carey", "1994", "Noël", "Une diva américaine célèbre pour ses cinq octaves.", "On l'entend dès novembre dans les rues et les boutiques.", "Sortie en 1994 sur l'album « Merry Christmas »."),
-        Blind("Feliz Navidad", "José Feliciano", "1970", "Noël", "Le titre est en espagnol et souhaite un joyeux Noël.", "Interprétée par un guitariste aveugle portoricain.", "Sortie en 1970, devenue un classique mondial."),
-        Blind("Rudolph the Red-Nosed Reindeer", "Gene Autry", "1949", "Noël", "Elle raconte l'histoire d'un renne au nez qui brille.", "Un chanteur de country américain l'a popularisée.", "Enregistrée en 1949, le nez rouge guide le traîneau dans le brouillard."),
-        Blind("Douce nuit, sainte nuit (Silent Night)", "Joseph Mohr & Franz Gruber", "1818", "Noël", "Un chant de Noël né en Autriche.", "Écrite la veille de Noël pour une messe à Oberndorf.", "Le titre original allemand est « Stille Nacht »."),
-        Blind("Il est né le divin enfant", "Traditionnel français", "XIXᵉ s.", "Noël", "Un cantique qu'on chante à la messe de minuit en France.", "Les paroles évoquent une crèche et des bergers.", "Le refrain répète exactement le titre."),
-        Blind("Minuit, chrétiens (O Holy Night)", "Adolphe Adam (musique)", "1847", "Noël", "Un grand cantique de la messe de minuit.", "La mélodie a été orchestrée par le compositeur du ballet « Giselle ».", "Son titre anglais est « O Holy Night »."),
-        Blind("Santa Claus Is Comin' to Town", "Eddie Cantor (1934), repris par les Jackson 5", "1934", "Noël", "Une chanson qui prévient les enfants de se bien conduire.", "Le titre annonce l'arrivée du Père Noël en ville.", "Créée en 1934, reprise notamment par les Jackson 5."),
-        Blind("Sleigh Ride", "Leroy Anderson", "1948", "Noël", "Une pièce orchestrale joyeuse avec des grelots.", "On y entend imiter le galop des chevaux et le claquement du fouet.", "Composée en 1948 par un Américain."),
+        Blind("Petit Papa Noël", "Tino Rossi", "1946", "Noël", "Une chanson qu'on chante aux enfants avant d'aller au lit le 24.", "Un chanteur corse à la voix très douce.", "Enregistrée en 1946, plus d'un million de disques vendus.", "b01.m4a"),
+        Blind("Vive le vent", "Dalida", "1981", "Noël", "C'est l'adaptation française d'une chanson américaine de Noël.", "Interprétée par une chanteuse franco-italienne au grand succès international.", "Sortie en 1981 ; le refrain parle du vent qui souffle.", "b02.m4a"),
+        Blind("Jingle Bells", "James Lord Pierpont", "1857", "Noël", "On l'entend dans les magasins dès le mois de décembre.", "Le titre évoque des grelots attachés au traîneau.", "Composée en 1857 aux États-Unis.", "b03.m4a"),
+        Blind("Last Christmas", "Wham !", "1984", "Noël", "Un duo anglais très populaire dans les années 1980.", "Le premier vers dit : « Last Christmas, I gave you my heart ».", "Le chanteur du groupe s'appelait George Michael.", "b04.m4a"),
+        Blind("All I Want for Christmas Is You", "Mariah Carey", "1994", "Noël", "Une diva américaine célèbre pour ses cinq octaves.", "On l'entend dès novembre dans les rues et les boutiques.", "Sortie en 1994 sur l'album « Merry Christmas ».", "b05.m4a"),
+        Blind("Feliz Navidad", "José Feliciano", "1970", "Noël", "Le titre est en espagnol et souhaite un joyeux Noël.", "Interprétée par un guitariste aveugle portoricain.", "Sortie en 1970, devenue un classique mondial.", "b06.m4a"),
+        Blind("Rudolph the Red-Nosed Reindeer", "Gene Autry", "1949", "Noël", "Elle raconte l'histoire d'un renne au nez qui brille.", "Un chanteur de country américain l'a popularisée.", "Enregistrée en 1949, le nez rouge guide le traîneau dans le brouillard.", "b07.m4a"),
+        Blind("Douce nuit, sainte nuit (Silent Night)", "Joseph Mohr & Franz Gruber", "1818", "Noël", "Un chant de Noël né en Autriche.", "Écrite la veille de Noël pour une messe à Oberndorf.", "Le titre original allemand est « Stille Nacht ».", "b08.m4a"),
+        Blind("Il est né le divin enfant", "Traditionnel français", "XIXᵉ s.", "Noël", "Un cantique qu'on chante à la messe de minuit en France.", "Les paroles évoquent une crèche et des bergers.", "Le refrain répète exactement le titre.", "b09.m4a"),
+        Blind("Minuit, chrétiens (O Holy Night)", "Adolphe Adam (musique)", "1847", "Noël", "Un grand cantique de la messe de minuit.", "La mélodie a été orchestrée par le compositeur du ballet « Giselle ».", "Son titre anglais est « O Holy Night ».", "b10.m4a"),
+        Blind("Santa Claus Is Comin' to Town", "Eddie Cantor (1934), repris par les Jackson 5", "1934", "Noël", "Une chanson qui prévient les enfants de se bien conduire.", "Le titre annonce l'arrivée du Père Noël en ville.", "Créée en 1934, reprise notamment par les Jackson 5.", "b11.m4a"),
+        Blind("Sleigh Ride", "Leroy Anderson", "1948", "Noël", "Une pièce orchestrale joyeuse avec des grelots.", "On y entend imiter le galop des chevaux et le claquement du fouet.", "Composée en 1948 par un Américain.", "b12.m4a"),
         // Générations
-        Blind("Hey Jude", "The Beatles", "1968", "1960-70", "Un des plus longs refrains « Na-na-na » de l'histoire de la musique.", "Un groupe de Liverpool formé dans les années 1960.", "Sortie en 1968, plus de 7 minutes."),
-        Blind("Yellow Submarine", "The Beatles", "1966", "1960-70", "Une chanson enfantine à propos d'un vaisseau sous-marin jaune.", "Même groupe que « Hey Jude ».", "Sortie en 1966, elle a aussi donné son titre à un film d'animation."),
-        Blind("La Vie en rose", "Édith Piaf", "1945", "1960-70", "Une chanson d'amour française devenue un standard mondial.", "Interprétée par la « Môme Piaf ».", "Enregistrée en 1945, publiée en 1947."),
-        Blind("Que je t'aime", "Johnny Hallyday", "1969", "1960-70", "Un grand succès français de fin des années 1960.", "Le « ténor du rock » français l'a chantée.", "Sortie en 1969, le refrain monte très haut."),
-        Blind("Les Champs-Élysées", "Joe Dassin", "1969", "1960-70", "Une chanson sur Paris qui parle d'une avenue célèbre.", "Un chanteur franco-américain au chapeau blanc.", "Sortie en 1969 ; « Où sont les Champs-Élysées ? »"),
-        Blind("Comme d'habitude", "Claude François", "1967", "1960-70", "Une chanson française reprise en anglais sous un autre titre par Frank Sinatra.", "Le chanteur du « N'importe quoi »... non, c'est « Cloclo ».", "« My Way » en est l'adaptation anglaise (1969)."),
-        Blind("La Bohème", "Charles Aznavour", "1965", "1960-70", "Une chanson nostalgique sur la jeunesse à Montmartre.", "Un chanteur français au timbre reconnaissable, né d'origine arménienne.", "Sortie en 1965 ; « Je vous parle d'un temps… »"),
-        Blind("Ne me quitte pas", "Jacques Brel", "1959", "1960-70", "Une chanson bouleversante d'un chansonnier belge.", "L'auteur de « Amsterdam » et « Orly ».", "Enregistrée en 1959."),
-        Blind("(I Can't Get No) Satisfaction", "The Rolling Stones", "1965", "1960-70", "Un riff de guitare célèbre avec un « hey, hey, hey ».", "Le groupe de Mick Jagger et Keith Richards.", "Sortie en 1965, souvent citée comme hymne rock."),
-        Blind("Dancing Queen", "ABBA", "1976", "1970-80", "Un refrain « You can dance, you can jive » très entraînant.", "Un quatuor suédois, aussi connu pour « Mamma Mia ».", "Sortie en 1976, numéro 1 dans de nombreux pays."),
-        Blind("Bohemian Rhapsody", "Queen", "1975", "1970-80", "Une chanson en plusieurs parties, avec une section opéra.", "Le groupe de Freddie Mercury.", "Sortie en 1975, près de 6 minutes."),
-        Blind("Stayin' Alive", "Bee Gees", "1977", "1970-80", "Le rythme « da-da-da-da » de la bande originale d'un film sur le disco.", "Trois frères australiens aux voix très aiguës.", "Sortie en 1977 pour le film « Saturday Night Fever »."),
-        Blind("Billie Jean", "Michael Jackson", "1982", "1980-90", "Une chanson avec une ligne de basse célèbre et un pas de moonwalk.", "Le « roi de la pop » sur l'album « Thriller ».", "Sortie en 1982 (single en 1983)."),
-        Blind("Sweet Dreams (Are Made of This)", "Eurythmics", "1983", "1980-90", "Un synthétiseur lugubre et une voix féminine puissante.", "Un duo anglais : Annie Lennox et Dave Stewart.", "Sortie en 1983."),
-        Blind("Livin' on a Prayer", "Bon Jovi", "1986", "1980-90", "Un refrain « Whoa-oh-oh » à chanter en chœur.", "Un groupe de rock du New Jersey mené par Jon Bon Jovi.", "Sortie en 1986 sur l'album « Slippery When Wet »."),
-        Blind("Every Breath You Take", "The Police", "1983", "1980-90", "Une ballade avec une guitare cristalline... qui n'est pas du tout une déclaration d'amour.", "Un trio avec Sting au chant et à la basse.", "Sortie en 1983, numéro 1 aux États-Unis."),
-        Blind("Like a Virgin", "Madonna", "1984", "1980-90", "Une chanson qui a fait scandale dans les années 1980.", "La « reine de la pop » de l'époque.", "Sortie en 1984, titre de son deuxième album."),
-        Blind("With or Without You", "U2", "1987", "1980-90", "Une ballade immense portée par une guitare qui résonne.", "Un groupe irlandais avec Bono au chant.", "Sortie en 1987 sur « The Joshua Tree »."),
-        Blind("Smells Like Teen Spirit", "Nirvana", "1991", "1990-2000", "Un cri de rage et un riff de guitare qui ont changé le rock.", "Le groupe de Kurt Cobain, venu de Seattle.", "Sortie en 1991 sur « Nevermind »."),
-        Blind("I Will Always Love You", "Whitney Houston", "1992", "1990-2000", "Une ballade avec un refrain vocal spectaculaire, pour un film avec Kevin Costner.", "Écrite à l'origine par Dolly Parton (1973), reprise par une diva américaine.", "Version de Whitney Houston sortie en 1992 pour « Bodyguard »."),
-        Blind("My Heart Will Go On", "Céline Dion", "1997", "1990-2000", "La chanson du film « Titanic », avec un sifflement au début.", "Une chanteuse québécoise mondialement connue.", "Sortie en 1997, bande originale du film de James Cameron."),
-        Blind("Wannabe", "Spice Girls", "1996", "1990-2000", "« Tell me what you want, what you really really want ».", "Un girl group britannique aux cinq personnalités bien distinctes.", "Sortie en 1996, premier single du groupe."),
-        Blind("Barbie Girl", "Aqua", "1997", "1990-2000", "Une chanson très kitsch sur une poupée blonde et un garçon nommé Ken.", "Un groupe danois au son eurodance.", "Sortie en 1997, numéro 1 au Royaume-Uni."),
-        Blind("…Baby One More Time", "Britney Spears", "1998", "1990-2000", "Une chanson avec un refrain « Hit me baby one more time ».", "Une jeune chanteuse américaine révélée à la fin des années 1990.", "Sortie en 1998, son tout premier single."),
-        Blind("One More Time", "Daft Punk", "2000", "2000-2010", "Un duo français casqué qui chante avec une voix vocoder et un refrain « One more time ».", "Deux Parisiens aux casques de robots, « Discovery ».", "Sortie en 2000 sur l'album « Discovery »."),
-        Blind("Alors on danse", "Stromae", "2009", "2000-2010", "Un refrain très simple sur un fond électronique, en français.", "Un chanteur belge au costume et à la cravate.", "Sortie en 2009 (single en 2010), succès européen."),
-        Blind("Happy", "Pharrell Williams", "2013", "2010-2020", "« Because I'm happy, clap along if you feel… »", "Un producteur américain au grand chapeau des « Despicable Me ».", "Sortie en 2013, bande originale du film « Moi, moche et méchant 2 »."),
-        Blind("Je veux", "Zaz", "2010", "2010-2020", "« Je veux un peu de joie, un peu de folie »… en français, avec une voix jazz.", "Une chanteuse française au look rétro, révélée en 2010.", "Premier album « Zaz » paru en 2010."),
-        Blind("Just the Way You Are", "Bruno Mars", "2010", "2010-2020", "Une ballade douce : « You're amazing, just the way you are ».", "Un chanteur américain au fausset et aux claviers soul.", "Sortie en 2010, premier single de l'album « Doo-Wops & Hooligans »."),
-        Blind("Rolling in the Deep", "Adele", "2010", "2010-2020", "Une voix puissante et un refrain « We could have had it all ».", "Une chanteuse britannique à la grande voix, album « 21 ».", "Sortie en 2010 (single fin 2010 / succès mondial 2011)."),
-        Blind("Despacito", "Luis Fonsi feat. Daddy Yankee", "2017", "2010-2020", "Un grand succès en espagnol avec un refrain « Des-pa-cito ».", "Un chanteur portoricain et un rappeur portoricain.", "Sortie en 2017, vidéo la plus vue de l'époque."),
-        Blind("Shape of You", "Ed Sheeran", "2017", "2010-2020", "Un rythme pop entraînant et un refrain sur la forme d'une personne.", "Un chanteur anglais à la guitare acoustique et au flow rapide.", "Sortie en 2017 sur l'album « ÷ »."),
-        Blind("Blinding Lights", "The Weeknd", "2019", "2010-2020", "Un synthé des années 1980 et un refrain « I said, ooh, I'm blinded by the lights ».", "Un chanteur canadien au regard souvent caché.", "Sortie en 2019, énorme succès en 2020."),
+        Blind("Hey Jude", "The Beatles", "1968", "1960-70", "Un des plus longs refrains « Na-na-na » de l'histoire de la musique.", "Un groupe de Liverpool formé dans les années 1960.", "Sortie en 1968, plus de 7 minutes.", "b13.m4a"),
+        Blind("Yellow Submarine", "The Beatles", "1966", "1960-70", "Une chanson enfantine à propos d'un vaisseau sous-marin jaune.", "Même groupe que « Hey Jude ».", "Sortie en 1966, elle a aussi donné son titre à un film d'animation.", "b14.m4a"),
+        Blind("La Vie en rose", "Édith Piaf", "1945", "1960-70", "Une chanson d'amour française devenue un standard mondial.", "Interprétée par la « Môme Piaf ».", "Enregistrée en 1945, publiée en 1947.", "b15.m4a"),
+        Blind("Que je t'aime", "Johnny Hallyday", "1969", "1960-70", "Un grand succès français de fin des années 1960.", "Le « ténor du rock » français l'a chantée.", "Sortie en 1969, le refrain monte très haut.", "b16.m4a"),
+        Blind("Les Champs-Élysées", "Joe Dassin", "1969", "1960-70", "Une chanson sur Paris qui parle d'une avenue célèbre.", "Un chanteur franco-américain au chapeau blanc.", "Sortie en 1969 ; « Où sont les Champs-Élysées ? »", "b17.m4a"),
+        Blind("Comme d'habitude", "Claude François", "1967", "1960-70", "Une chanson française reprise en anglais sous un autre titre par Frank Sinatra.", "Le chanteur du « N'importe quoi »... non, c'est « Cloclo ».", "« My Way » en est l'adaptation anglaise (1969).", "b18.m4a"),
+        Blind("La Bohème", "Charles Aznavour", "1965", "1960-70", "Une chanson nostalgique sur la jeunesse à Montmartre.", "Un chanteur français au timbre reconnaissable, né d'origine arménienne.", "Sortie en 1965 ; « Je vous parle d'un temps… »", "b19.m4a"),
+        Blind("Ne me quitte pas", "Jacques Brel", "1959", "1960-70", "Une chanson bouleversante d'un chansonnier belge.", "L'auteur de « Amsterdam » et « Orly ».", "Enregistrée en 1959.", "b20.m4a"),
+        Blind("(I Can't Get No) Satisfaction", "The Rolling Stones", "1965", "1960-70", "Un riff de guitare célèbre avec un « hey, hey, hey ».", "Le groupe de Mick Jagger et Keith Richards.", "Sortie en 1965, souvent citée comme hymne rock.", "b21.m4a"),
+        Blind("Dancing Queen", "ABBA", "1976", "1970-80", "Un refrain « You can dance, you can jive » très entraînant.", "Un quatuor suédois, aussi connu pour « Mamma Mia ».", "Sortie en 1976, numéro 1 dans de nombreux pays.", "b22.m4a"),
+        Blind("Bohemian Rhapsody", "Queen", "1975", "1970-80", "Une chanson en plusieurs parties, avec une section opéra.", "Le groupe de Freddie Mercury.", "Sortie en 1975, près de 6 minutes.", "b23.m4a"),
+        Blind("Stayin' Alive", "Bee Gees", "1977", "1970-80", "Le rythme « da-da-da-da » de la bande originale d'un film sur le disco.", "Trois frères australiens aux voix très aiguës.", "Sortie en 1977 pour le film « Saturday Night Fever ».", "b24.m4a"),
+        Blind("Billie Jean", "Michael Jackson", "1982", "1980-90", "Une chanson avec une ligne de basse célèbre et un pas de moonwalk.", "Le « roi de la pop » sur l'album « Thriller ».", "Sortie en 1982 (single en 1983).", "b25.m4a"),
+        Blind("Sweet Dreams (Are Made of This)", "Eurythmics", "1983", "1980-90", "Un synthétiseur lugubre et une voix féminine puissante.", "Un duo anglais : Annie Lennox et Dave Stewart.", "Sortie en 1983.", "b26.m4a"),
+        Blind("Livin' on a Prayer", "Bon Jovi", "1986", "1980-90", "Un refrain « Whoa-oh-oh » à chanter en chœur.", "Un groupe de rock du New Jersey mené par Jon Bon Jovi.", "Sortie en 1986 sur l'album « Slippery When Wet ».", "b27.m4a"),
+        Blind("Every Breath You Take", "The Police", "1983", "1980-90", "Une ballade avec une guitare cristalline... qui n'est pas du tout une déclaration d'amour.", "Un trio avec Sting au chant et à la basse.", "Sortie en 1983, numéro 1 aux États-Unis.", "b28.m4a"),
+        Blind("Like a Virgin", "Madonna", "1984", "1980-90", "Une chanson qui a fait scandale dans les années 1980.", "La « reine de la pop » de l'époque.", "Sortie en 1984, titre de son deuxième album.", "b29.m4a"),
+        Blind("With or Without You", "U2", "1987", "1980-90", "Une ballade immense portée par une guitare qui résonne.", "Un groupe irlandais avec Bono au chant.", "Sortie en 1987 sur « The Joshua Tree ».", "b30.m4a"),
+        Blind("Smells Like Teen Spirit", "Nirvana", "1991", "1990-2000", "Un cri de rage et un riff de guitare qui ont changé le rock.", "Le groupe de Kurt Cobain, venu de Seattle.", "Sortie en 1991 sur « Nevermind ».", "b31.m4a"),
+        Blind("I Will Always Love You", "Whitney Houston", "1992", "1990-2000", "Une ballade avec un refrain vocal spectaculaire, pour un film avec Kevin Costner.", "Écrite à l'origine par Dolly Parton (1973), reprise par une diva américaine.", "Version de Whitney Houston sortie en 1992 pour « Bodyguard ».", "b32.m4a"),
+        Blind("My Heart Will Go On", "Céline Dion", "1997", "1990-2000", "La chanson du film « Titanic », avec un sifflement au début.", "Une chanteuse québécoise mondialement connue.", "Sortie en 1997, bande originale du film de James Cameron.", "b33.m4a"),
+        Blind("Wannabe", "Spice Girls", "1996", "1990-2000", "« Tell me what you want, what you really really want ».", "Un girl group britannique aux cinq personnalités bien distinctes.", "Sortie en 1996, premier single du groupe.", "b34.m4a"),
+        Blind("Barbie Girl", "Aqua", "1997", "1990-2000", "Une chanson très kitsch sur une poupée blonde et un garçon nommé Ken.", "Un groupe danois au son eurodance.", "Sortie en 1997, numéro 1 au Royaume-Uni.", "b35.m4a"),
+        Blind("…Baby One More Time", "Britney Spears", "1998", "1990-2000", "Une chanson avec un refrain « Hit me baby one more time ».", "Une jeune chanteuse américaine révélée à la fin des années 1990.", "Sortie en 1998, son tout premier single.", "b36.m4a"),
+        Blind("One More Time", "Daft Punk", "2000", "2000-2010", "Un duo français casqué qui chante avec une voix vocoder et un refrain « One more time ».", "Deux Parisiens aux casques de robots, « Discovery ».", "Sortie en 2000 sur l'album « Discovery ».", "b37.m4a"),
+        Blind("Alors on danse", "Stromae", "2009", "2000-2010", "Un refrain très simple sur un fond électronique, en français.", "Un chanteur belge au costume et à la cravate.", "Sortie en 2009 (single en 2010), succès européen.", "b38.m4a"),
+        Blind("Happy", "Pharrell Williams", "2013", "2010-2020", "« Because I'm happy, clap along if you feel… »", "Un producteur américain au grand chapeau des « Despicable Me ».", "Sortie en 2013, bande originale du film « Moi, moche et méchant 2 ».", "b39.m4a"),
+        Blind("Je veux", "Zaz", "2010", "2010-2020", "« Je veux un peu de joie, un peu de folie »… en français, avec une voix jazz.", "Une chanteuse française au look rétro, révélée en 2010.", "Premier album « Zaz » paru en 2010.", "b40.m4a"),
+        Blind("Just the Way You Are", "Bruno Mars", "2010", "2010-2020", "Une ballade douce : « You're amazing, just the way you are ».", "Un chanteur américain au fausset et aux claviers soul.", "Sortie en 2010, premier single de l'album « Doo-Wops & Hooligans ».", "b41.m4a"),
+        Blind("Rolling in the Deep", "Adele", "2010", "2010-2020", "Une voix puissante et un refrain « We could have had it all ».", "Une chanteuse britannique à la grande voix, album « 21 ».", "Sortie en 2010 (single fin 2010 / succès mondial 2011).", "b42.m4a"),
+        Blind("Despacito", "Luis Fonsi feat. Daddy Yankee", "2017", "2010-2020", "Un grand succès en espagnol avec un refrain « Des-pa-cito ».", "Un chanteur portoricain et un rappeur portoricain.", "Sortie en 2017, vidéo la plus vue de l'époque.", "b43.m4a"),
+        Blind("Shape of You", "Ed Sheeran", "2017", "2010-2020", "Un rythme pop entraînant et un refrain sur la forme d'une personne.", "Un chanteur anglais à la guitare acoustique et au flow rapide.", "Sortie en 2017 sur l'album « ÷ ».", "b44.m4a"),
+        Blind("Blinding Lights", "The Weeknd", "2019", "2010-2020", "Un synthé des années 1980 et un refrain « I said, ooh, I'm blinded by the lights ».", "Un chanteur canadien au regard souvent caché.", "Sortie en 2019, énorme succès en 2020.", "b45.m4a"),
         // Dessins animés & génériques
-        Blind("Libérée, délivrée (Let It Go)", "Idina Menzel / Anaïs Delva", "2013", "Dessins animés", "Une chanson de glace et de liberté chantée par une reine.", "Film Disney de 2013 tiré d'un conte d'Andersen.", "La reine s'appelle Elsa, sa sœur Anna."),
-        Blind("Le Cercle de la vie (Circle of Life)", "Elton John", "1994", "Dessins animés", "Une chanson qui s'ouvre sur un soleil levant en Afrique.", "Un classique Disney de 1994 avec un lionceau nommé Simba.", "Composée par Elton John, paroles de Tim Rice."),
-        Blind("Hakuna Matata", "Disney (Le Roi Lion)", "1994", "Dessins animés", "Une expression swahilie qui signifie « pas de souci ».", "Chantée par un suricate et un phacochère dans un film Disney.", "Le suricate s'appelle Timon, le phacochère Pumbaa."),
-        Blind("Tu as un ami en moi (You've Got a Friend in Me)", "Randy Newman", "1995", "Dessins animés", "Une chanson sur l'amitié entre un cow-boy et un astronaute jouet.", "Premier film d'animation en images de synthèse de Pixar.", "Le film s'appelle « Toy Story » (1995)."),
-        Blind("Générique des Schtroumpfs", "Série « Les Schtroumpfs »", "1981", "Dessins animés", "Petites créatures bleues qui chantent en chœur.", "Ils vivent dans un village caché de la forêt.", "La chanson répète « Schtroumpf ! Schtroumpf ! »."),
-        Blind("Générique de Tintin", "Série « Les Aventures de Tintin »", "1991", "Dessins animés", "Un reporter blonde à la coupe caractéristique et son chien Milou.", "Série d'animation belge adaptée d'Hergé.", "Le capitaine Haddock jure souvent « Mille sabords ! »."),
-        Blind("Générique de Scooby-Doo", "Série « Scooby-Doo »", "1969", "Dessins animés", "Un grand danois peureux et quatre adolescents dans une van.", "La van s'appelle la « Mystère Machine ».", "Ils démasquent des monstres qui sont toujours des gens déguisés."),
-        Blind("Pokémon, je veux être le meilleur", "Générique français", "2000", "Dessins animés", "Un jeune dresseur part à l'aventure avec une créature électrique.", "Série japonaise des années 2000, le dresseur s'appelle Sacha.", "Sa créature préférée est un souris électrique : Pikachu.")
+        Blind("Libérée, délivrée (Let It Go)", "Idina Menzel / Anaïs Delva", "2013", "Dessins animés", "Une chanson de glace et de liberté chantée par une reine.", "Film Disney de 2013 tiré d'un conte d'Andersen.", "La reine s'appelle Elsa, sa sœur Anna.", "b46.m4a"),
+        Blind("Le Cercle de la vie (Circle of Life)", "Elton John", "1994", "Dessins animés", "Une chanson qui s'ouvre sur un soleil levant en Afrique.", "Un classique Disney de 1994 avec un lionceau nommé Simba.", "Composée par Elton John, paroles de Tim Rice.", "b47.m4a"),
+        Blind("Hakuna Matata", "Disney (Le Roi Lion)", "1994", "Dessins animés", "Une expression swahilie qui signifie « pas de souci ».", "Chantée par un suricate et un phacochère dans un film Disney.", "Le suricate s'appelle Timon, le phacochère Pumbaa.", "b48.m4a"),
+        Blind("Tu as un ami en moi (You've Got a Friend in Me)", "Randy Newman", "1995", "Dessins animés", "Une chanson sur l'amitié entre un cow-boy et un astronaute jouet.", "Premier film d'animation en images de synthèse de Pixar.", "Le film s'appelle « Toy Story » (1995).", "b49.m4a"),
+        Blind("Générique des Schtroumpfs", "Série « Les Schtroumpfs »", "1981", "Dessins animés", "Petites créatures bleues qui chantent en chœur.", "Ils vivent dans un village caché de la forêt.", "La chanson répète « Schtroumpf ! Schtroumpf ! ».", "b50.m4a"),
+        Blind("Générique de Tintin", "Série « Les Aventures de Tintin »", "1991", "Dessins animés", "Un reporter blonde à la coupe caractéristique et son chien Milou.", "Série d'animation belge adaptée d'Hergé.", "Le capitaine Haddock jure souvent « Mille sabords ! ».", "b51.m4a"),
+        Blind("Générique de Scooby-Doo", "Série « Scooby-Doo »", "1969", "Dessins animés", "Un grand danois peureux et quatre adolescents dans une van.", "La van s'appelle la « Mystère Machine ».", "Ils démasquent des monstres qui sont toujours des gens déguisés.", "b52.m4a"),
+        Blind("Pokémon, je veux être le meilleur", "Générique français", "2000", "Dessins animés", "Un jeune dresseur part à l'aventure avec une créature électrique.", "Série japonaise des années 2000, le dresseur s'appelle Sacha.", "Sa créature préférée est un souris électrique : Pikachu.", "b53.m4a")
     )
 
     // ------------------------------------------------------------------ ANIMATIONS
@@ -389,6 +389,10 @@ object Content {
         "Est gaucher(ère)",
         "A déjà pleuré de rire"
     )
+
+    val questions = baseQuestions + Extra.themedQuestions
+    val mimes = baseMimes + Extra.extraMimes
+    val devinettes = baseDevinettes + Extra.extraDevinettes
 
     val totalCards: Int
         get() = questions.size + mimes.size + devinettes.size + blinds.size + animations.size + votes.size + motsInterdits.size

@@ -9,8 +9,8 @@ android {
         applicationId = "com.noel.ceremonie"
         minSdk = 23
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "BUILD_ID", "\"" + (System.getenv("GITHUB_RUN_NUMBER") ?: "local") + "\"")
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
